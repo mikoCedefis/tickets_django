@@ -1,0 +1,32 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}Nueva Solicitud - Sistema de Tickets{% endblock %}
+{% block page_title %}Crear Ticket{% endblock %}
+
+{% block content %}
+<div class="table-section" style="max-width: 800px; margin: 0 auto;">
+    <div class="section-header">
+        <h2>Detalles de la Nueva Solicitud</h2>
+    </div>
+
+    <form method="post">
+        {% csrf_token %}
+        <div class="form-body" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+            {% for field in form %}
+                <div class="form-group" style="{% if forloop.last %}grid-column: span 2;{% endif %}">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.errors %}
+                        <div class="errorlist">{{ field.errors }}</div>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </div>
+        <div class="form-actions" style="margin-top: 2rem;">
+            <a href="{% url 'tickets:lista' %}" class="btn-cancel" style="text-decoration: none;">Cancelar</a>
+            <button type="submit" class="btn-submit">Guardar Solicitud</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

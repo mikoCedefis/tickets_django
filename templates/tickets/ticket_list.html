@@ -1,0 +1,63 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}Lista Completa - Sistema de Tickets{% endblock %}
+{% block page_title %}Todos los Tickets{% endblock %}
+
+{% block content %}
+<div class="table-section">
+    <div class="section-header">
+        <form method="get" class="dashboard-filters">
+            <select name="area" class="form-select" onchange="this.form.submit()">
+                <option value="">Todas las áreas</option>
+                {% for area in areas %}
+                    <option value="{{ area.id }}" {% if request.GET.area == area.id|stringformat:"i" %}selected{% endif %}>{{ area.nombre }}</option>
+                {% endfor %}
+            </select>
+        </form>
+        <button onclick="document.getElementById('ticketModal').style.display='flex'" class="btn-new-ticket">+ NUEVA SOLICITUD</button>
+    </div>
+
+    <table class="ticket-table">
+        <thead>
+            <tr>
+                <th>N° Proyecto</th>
+                <th>Solicitud</th>
+                <th>Área</th>
+                <th>Solicitante</th>
+                <th>Asignado a</th>
+                <th>Días Des.</th>
+                <th>Prioridad</th>
+                <th>Status</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for ticket in tickets %}
+            <tr>
+                <td><strong>{{ ticket.folio_proyecto }}</strong></td>
+                <td>{{ ticket.nombre_solicitud }}</td>
+                <td>{{ ticket.area.nombre }}</td>
+                <td>{{ ticket.solicitante.get_full_name|default:ticket.solicitante.username }}</td>
+                <td>{{ ticket.asignado_a.get_full_name|default:"Sin asignar" }}</td>
+                <td>{{ ticket.dias_transcurridos }}</td>
+                <td><span class="badge-priority">{{ ticket.get_prioridad_display }}</span></td>
+                <td><span class="badge-status badge-{{ ticket.status }}">{{ ticket.get_status_display }}</span></td>
+                <td class="table-actions">
+                    <a href="{% url 'tickets:asignar' ticket.pk %}" title="Asignar"><i class="fas fa-user-edit"></i></a>
+                    <a href="{% url 'tickets:cambiar_estado' ticket.pk %}" title="Cambiar Estado"><i class="fas fa-tasks"></i></a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="9" style="text-align: center; padding: 2rem;">No hay tickets registrados.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Modal reutilizado si el usuario quiere crear desde aquí -->
+{% include 'tickets/includes/modal_crear.html' %}
+
+{% endblock %}

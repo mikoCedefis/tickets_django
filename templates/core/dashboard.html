@@ -1,0 +1,97 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}Dashboard - Sistema de Tickets{% endblock %}
+{% block page_title %}Dashboard de Control{% endblock %}
+
+{% block content %}
+<!-- Área de Cards Superiores -->
+<div class="area-grid">
+    {% for area in areas %}
+    <div class="area-card {% if area_seleccionada == area.id %}active{% endif %}">
+        <div class="card-header">
+            <h3><a href="?area={{ area.id }}" style="text-decoration: none; color: inherit;">{{ area.nombre }}</a></h3>
+            <i class="fas fa-ellipsis-v"></i>
+        </div>
+        <div class="stats-container">
+            <div class="stat-item">
+                <span class="stat-label">TOTAL</span>
+                <div class="stat-value stat-total">{{ area.total }}</div>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">PEND.</span>
+                <div class="stat-value stat-pend">{{ area.pendientes }}</div>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">PROC.</span>
+                <div class="stat-value stat-proc">{{ area.proceso }}</div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Tabla Principal -->
+<div class="table-section">
+    <div class="section-header">
+        <button id="openModal" class="btn-new-ticket">+ NUEVA SOLICITUD</button>
+        <div class="filters">
+            <a href="?" class="btn-filter {% if not area_seleccionada %}active{% endif %}">Todas las áreas</a>
+        </div>
+    </div>
+
+    <!-- ... (tabla permanece igual) ... -->
+    <table class="ticket-table">
+        <!-- ... (thead y tbody) ... -->
+        <thead>
+            <tr>
+                <th>N° Proyecto</th>
+                <th>Solicitud</th>
+                <th>Tamaño</th>
+                <th>Solicitante</th>
+                <th>Días Des.</th>
+                <th>Prioridad</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for ticket in tickets %}
+            <tr>
+                <td><strong>{{ ticket.folio_proyecto }}</strong></td>
+                <td>{{ ticket.nombre_solicitud }}</td>
+                <td><span class="badge-size">{{ ticket.get_tamano_display }}</span></td>
+                <td>{{ ticket.solicitante.get_full_name|default:ticket.solicitante.username }}</td>
+                <td>{{ ticket.dias_transcurridos }}</td>
+                <td><span class="badge-priority">{{ ticket.get_prioridad_display }}</span></td>
+                <td><span class="badge-status badge-{{ ticket.status }}">{{ ticket.get_status_display }}</span></td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="7" style="text-align: center; padding: 2rem;">No hay tickets registrados.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Modal Reusable -->
+{% include 'tickets/includes/modal_crear.html' %}
+
+<script>
+    const modal = document.getElementById('ticketModal');
+    const openBtn = document.getElementById('openModal');
+
+    if (openBtn) {
+        openBtn.addEventListener('click', () => {
+            modal.style.display = 'flex';
+        });
+    }
+
+    // Cerrar al hacer clic fuera del contenido
+    window.addEventListener('click', (e) => {
+        if (e.target === modal) {
+            modal.style.display = 'none';
+        }
+    });
+</script>
+{% endblock %}

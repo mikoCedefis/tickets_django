@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Home - Tickets Django</title>
+</head>
+<body>
+    <h1>Bienvenido, {{ user.username }}!</h1>
+    <p>Rol: {{ user.get_role_display }}</p>
+    <hr>
+    <a href="{% url 'tickets:lista' %}">Ir al Sistema de Tickets</a>
+    <hr>
+    {% if user.is_authenticated %}
+        <form action="{% url 'logout' %}" method="post">
+            {% csrf_token %}
+            <button type="submit">Cerrar sesión</button>
+        </form>
+    {% else %}
+        <a href="{% url 'login' %}">Iniciar sesión</a>
+    {% endif %}
+</body>
+</html>

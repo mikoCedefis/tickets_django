@@ -1,0 +1,27 @@
+<!-- Modal reusable para creación de tickets -->
+<div id="ticketModal" class="modal-overlay" {% if form.errors %}style="display: flex;"{% endif %}>
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>Nueva Solicitud</h2>
+            <button class="btn-close" onclick="document.getElementById('ticketModal').style.display='none'">&times;</button>
+        </div>
+        <form method="post" action="{% url 'dashboard' %}">
+            {% csrf_token %}
+            <div class="form-body">
+                {% for field in form %}
+                    <div class="form-group">
+                        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.errors %}
+                            <div class="errorlist">{{ field.errors }}</div>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+            <div class="form-actions">
+                <button type="button" class="btn-cancel" onclick="document.getElementById('ticketModal').style.display='none'">Cancelar</button>
+                <button type="submit" class="btn-submit">Guardar Solicitud</button>
+            </div>
+        </form>
+    </div>
+</div>

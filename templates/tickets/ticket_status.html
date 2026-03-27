@@ -1,0 +1,37 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}Cambiar Estado - Sistema de Tickets{% endblock %}
+{% block page_title %}Estado del Proyecto{% endblock %}
+
+{% block content %}
+<div class="table-section" style="max-width: 600px; margin: 0 auto;">
+    <div class="section-header">
+        <h2>Cambiar Estado: {{ object.folio_proyecto }}</h2>
+    </div>
+
+    <div class="ticket-info-summary" style="margin-bottom: 2rem; color: var(--text-muted);">
+        <p><strong>Proyecto:</strong> {{ object.nombre_solicitud }}</p>
+        <p><strong>Estado Actual:</strong> <span class="badge-status badge-{{ object.status }}">{{ object.get_status_display }}</span></p>
+    </div>
+
+    <form method="post">
+        {% csrf_token %}
+        <div class="form-body">
+            {% for field in form %}
+                <div class="form-group">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.errors %}
+                        <div class="errorlist">{{ field.errors }}</div>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </div>
+        <div class="form-actions">
+            <a href="{% url 'tickets:lista' %}" class="btn-cancel" style="text-decoration: none;">Cancelar</a>
+            <button type="submit" class="btn-submit">Actualizar Estado</button>
+        </div>
+    </form>
+</div>
+{% endblock %}
